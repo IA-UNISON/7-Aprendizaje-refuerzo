@@ -16,6 +16,7 @@ class BlackJack(MDPsim):
     """
     def __init__(self, gama):
         self.gama = gama
+        self.suma_crupier = None
         self.estados = tuple(
             (suma, carta, as_usable)
             for suma in range(12, 22)
@@ -50,12 +51,47 @@ class BlackJack(MDPsim):
         return [0, 1] #0 = plantarse, 1 = pedir
     
     def recompensa(self, s, a, s_):
-        # TODO: implementar la recompensa del blackjack
-        raise NotImplementedError("Implementa la recompensa del blackjack")
+        suma, carta_crupier, as_usable = s
+
+        if a == 1 and s_ == "terminal": #Se paso de 21
+            return -1
+        
+        if a == 0: #Se planto, se compara con crupier
+            if self.suma_crupier > 21 or suma > self.suma_crupier:
+                return 1 #El jugador gana
+            elif suma == self.suma_crupier:
+                return 0 #Tablas
+            else:
+                return -1 #crupier gana
+            
+        return 0 #turno sin recompensa
     
     def transicion(self, s, a):
-        # TODO: implementar la transición del blackjack
-        raise NotImplementedError("Implementa la transición del blackjack")
+        suma, carta_crupier, as_usable = s
+
+        if a == 1:
+            nueva_carta = self.reparte_carta()
+            if as_usable:
+                nueva_suma = suma - 10 + nueva_carta
+                nuevo_as_usable = (nueva_suma + 10 <= 21)
+                if nuevo_as_usable:
+                    nueva_suma += 10
+            else:
+                nueva_suma = suma + nueva_carta
+                nuevo_as_usable = (1 == nueva_carta) and (nueva_suma + 10 <= 21)
+                if nuevo_as_usable:
+                    nueva_suma += 10
+            if nueva_suma > 21:
+                self.suma_crupier = None
+                return "terminal"
+            return (nueva_suma, carta_crupier, nuevo_as_usable)
+        
+        else:
+            suma_crupier, _ = self.calcular_suma([carta_crupier, self.reparte_carta()])
+            while suma_crupier < 17:
+                suma_crupier, _ = self.calcular_suma([suma_crupier, self.reparte_carta()])
+            self.suma_crupier = suma_crupier
+            return "terminal"
     
     def es_terminal(self, s):
         return s == "terminal"
