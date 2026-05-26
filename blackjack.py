@@ -31,6 +31,10 @@ class BlackJack(MDPsim):
         suma, as_usable = self.calcular_suma(cartas_jugador)
         carta_crupier = cartas_crupier[0]
 
+        while suma < 12:
+            cartas_jugador.append(self.reparte_carta())
+            suma, as_usable = self.calcular_suma(cartas_jugador)
+
         return (suma, carta_crupier, as_usable)
     
     def reparte_carta(self):
@@ -97,28 +101,28 @@ class BlackJack(MDPsim):
         return s == "terminal"
 
 
-#if __name__ == "__main__":
+if __name__ == "__main__":
 
- #   blackjack = BlackJack(gama=1,...) # TODO: agregar los parámetros necesarios para el blackjack   
+    blackjack = BlackJack(gama=1) # TODO: agregar los parámetros necesarios para el blackjack   
 
     # TODO: definir los parámetros de SARSA y Q-learning, luego crear las instancias 
-  #  # de cada algoritmo
-   # Q_sarsa = SARSA( blackjack, alfa=..., epsilon=..., n_ep=..., n_iter=...)
-    #Q_learning = Q_learning( blackjack, alfa=..., epsilon=..., n_ep=..., n_iter=...)
+    # de cada algoritmo
+    Q_sarsa = SARSA( blackjack, alfa=0.1, epsilon=0.1, n_ep=100_000, n_iter=50)
+    Q_ql = Q_learning( blackjack, alfa=0.1, epsilon=0.1, n_ep=100_000, n_iter=50)
 
     # Encuentra las políticas óptimas para cada algoritmo
-    #pi_s = PoliticaGreedy(Q_sarsa)
-    #pi_q = PoliticaGreedy(Q_learning)
+    pi_s = PoliticaGreedy(Q_sarsa)
+    pi_q = PoliticaGreedy(Q_ql)
 
     # Imprime las políticas óptimas para cada estado no terminal
-    #print("Estado".center(10) + '|' +  "SARSA".center(10) + '|' + "Q-learning".center(10))
-    #print("-"*10 + '|' + "-"*10 + '|' + "-"*10)
-    #for s in blackjack.estados:
-     #   if not blackjack.es_terminal(s):
-      #      print(str(s).center(10) + '|' 
-       #           + str(pi_s(s)).center(10) + '|' 
-        #          + str(pi_q(s)).center(10))
-    #print("-"*10 + '|' + "-"*10 + '|' + "-"*10)
+    print("Estado".center(10) + '|' +  "SARSA".center(10) + '|' + "Q-learning".center(10))
+    print("-"*10 + '|' + "-"*10 + '|' + "-"*10)
+    for s in blackjack.estados:
+        if not blackjack.es_terminal(s):
+            print(str(s).center(10) + '|' 
+                  + str(pi_s(s)).center(10) + '|' 
+                  + str(pi_q(s)).center(10))
+    print("-"*10 + '|' + "-"*10 + '|' + "-"*10)
 
 
 """
