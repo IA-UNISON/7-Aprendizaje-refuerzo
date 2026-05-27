@@ -131,18 +131,55 @@ Responde las siguientes preguntas:
 
 1. ¿Cuáles son los estados, acciones, recompensas y transiciones en el problema del 
     blackjack?  
+- Estados: (suma, carta_crupier, as_usable). Por ejemplo, (17, 5, False) significa que
+tienes 17, el crupier muestra un 5 y no tienes as usable.
+- Acciones: 0 = plantarse y 1 = pedir carta.
+- Recompensas: Solo al final. Ganas +1, empatas 0 o pierdes -1.
+- Trancisiones, Si pides carta, tu suma cambia y pasas a un nuevo estado. Si te plantas
+o te pasas de 21, vas al estado terminal.
 
 2. ¿Cómo se pueden representar los estados del blackjack de manera eficiente para el 
     aprendizaje por refuerzo?
+    Use una tupla de tres elementos (suma, carta_crupier, as_usable) porque es toda la
+    informacio que necesitas para tomar una decision.
 
 3. ¿Qué pasa si se modifica el valor de epsilón de la política epsilon-greedy?
+Si el epsilon es muy alto, el algoritmo explora mucho y casi nunca usa lo que apredio.
+Aprende lento y la politica final es mala porque no aprovecha el conocimiento acumulado.
+
+Si el epsilon es muy bajo, el algoritmo casi no explora y siempre elige la mejor accion
+que conoce, pero el problema es que puede quedarse atascado en una estrategia mala
+sin descubrir algo mejor.
+
+Si es un epsilon balanceado pues explora lo suficiente para descunrir buenas estratefias
+pero tambien aprovecha lo que ya aprendio.
 
 4. ¿Cómo afecta el valor de alfa en la convergencia de los algoritmos SARSA y Q-learning?
+Si el alfa es muy alto, aprende muy rapido pero es inestable. Cada partida nueva cambia
+mucho lo que aprendio antes, entonces la politica nunca se estabiliza.
+
+Si el alfa es muy bajo, aprende muy despacio y necesita muchas partidas para encontrar
+una buena politica.
+
+Si el alfa es balanceado, aprende a un ritmo razonable y la politica converge de manera
+estable.
 
 5. ¿Cuál de los dos algoritmos, SARSA o Q-learning, consideras que es más adecuado para 
    el problema del blackjack y por qué?
+SARSA es menos arriesgado. Tiende a plantarse antes porque sabe que a veces comete errores
+expñorando y quiere minimizar el daño.
+Q-learning asume que siempre va a jugar perfecto, entonces esta mas dispuesto a pedir
+carta porque confia en que tomara la mejor decision despues.
+
+Creo yo que para blackjack Q-learning es mas adecuado porque el juego tiene reglas
+fijas y no hay consecuencias de explorar mal en produccion, solo durante el entrenamiento.
 
 6. ¿Se puede explicar con cierta lógica del juego la política óptima encontrada por cada 
    algoritmo? ¿Qué acciones se toman en cada estado y por qué?
+   Si. Si es 20 o 21, siempre plantarse, si tienes 12 a 16 casi siempre pedir, el riesgo
+   de pasarse es bajo y necesitas mejorar, de 17 a 19 es plantarse, ya que el riesgo
+   de pasarse sube y si hay un as usable, el algoritmo se atreve a pedir mas, porque si
+   se pasa, el as baja de 11 a 1 y te salva.
+   
 ****************************************************************************************
 """

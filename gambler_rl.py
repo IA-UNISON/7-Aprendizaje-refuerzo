@@ -59,12 +59,34 @@ print("-"*10 + '|' + "-"*10 + '|' + "-"*10)
 Responde las siguientes preguntas:
 ***************************************************************************************
 1. ¿Qué pasa si se modifica el valor de epsilón de la política epsilon-greedy?
+Si es epsilon alto, explora mucho, aprende lento y la politica final es mala. Si el
+epsilon es bajo, explora poco, puede quedarse en una mala estrategia. Si el epsilon
+es balanceado, encuentra buenas politicas.
+
 2. ¿Para que sirve usar una politica epsilon-greedy?
+Sirve para balancear exploracion y explotacion. Sin ella, el algoritmo siempre elegiria
+la misma accion y nunca descubriria si hay algo mejor.
+
 3. ¿Qué pasa con la política óptima y porqué si p_h es mayor a 0.5?
+El jugador gana mas de lo que pierde, entonces la politica optima es apostar lo maximo
+posible en cada turno para llegar a la meta rapido.
+
 4. ¿Y si es 0.5?
+Es un juego justo. Cualquier apuesta tiene la misma esperanza, pero apostar alto
+sigue siendo mejor.
+
 5. ¿Y si es menor a 0.5?
+El jugador pierde mas de lo que gana. La politica optima es apostar lo maximo posible
+porque es la unica forma de tener alguna oportunidad de llegar a la meta antes de 
+arruinarse.
+
 6. ¿Qué pasa si se modifica el valor de la tasa de aprendizaje?
+Alfa alto, aprende rapido pero es inestable. Alfa bajo, aprende lento pero estable.
+Alfa balanceado, converge bien en un numero razonable de episodios.
+
 7. ¿Qué pasa si se modifica el valor de gama?
+Gama cercano a 1, el agente valora igual las recomensas futuras y las inmediatas, plane
+a largo plazo. Gama cercano a 0, solo le importa la recompensa inmediata.
 
 ***************************************************************************************
 
