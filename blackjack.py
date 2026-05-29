@@ -15,52 +15,147 @@ class BlackJack(MDPsim):
     
     """
     def __init__(self, gama):
-        # TODO: definir los parámetros del blackjack, agrega lo que consideres necesario
-        self.estados = None # TODO: definir los estados del blackjack
+        self.estados = [
+            (suma, dealer, as_usable)
+            for suma      in range(12, 22)
+            for dealer    in range(1, 11)
+            for as_usable in (True, False)
+        ]
         self.gama = gama
         
-    def estado_inicial(self):
-        # TODO: implementar el estado inicial del blackjack
-        raise NotImplementedError("Implementa el estado inicial del blackjack")
+    def _reparte_carta(self):
+        r = randint(1,13)
+        return min(r,10)
     
+    def _calcular_suma(self, cartas):
+        suma = 0
+        ases = 0
+
+        for carta in cartas:
+            if carta == 1:
+                ases += 1
+                suma += 11
+            else:
+                suma += carta
+
+        as_usable = ases > 0
+        while suma > 21 and ases > 0:
+            suma -= 10
+            ases -= 1
+            as_usable = ases > 0
+        
+        return suma, as_usable
+    
+
+    def estado_inicial(self):
+        cartas_jugador = [self._reparte_carta(), self._reparte_carta()]
+        cartas_dealer = [self._reparte_carta(), self._reparte_carta()]
+
+        carta_visible = cartas_dealer[0]
+        self._cartas_dealer = cartas_dealer
+
+        suma_jugador, as_usable = self._calcular_suma(cartas_jugador)
+        if suma_jugador == 21:
+            self._recompensa_final = 1.5
+            return (suma_jugador, carta_visible, as_usable)
+        
+        while suma_jugador < 12:
+            cartas_jugador.append(self._reparte_carta())
+            suma_jugador, as_usable = self._calcular_suma(cartas_jugador)
+        
+        self._recompensa_final = None
+        return (suma_jugador, carta_visible, as_usable)
+
     def acciones_legales(self, s):
-        # TODO: implementar las acciones legales del blackjack
-        raise NotImplementedError("Implementa las acciones legales del blackjack")
+        if self.es_terminal (s):
+            return []
+        return [0,1]
     
     def recompensa(self, s, a, s_):
-        # TODO: implementar la recompensa del blackjack
-        raise NotImplementedError("Implementa la recompensa del blackjack")
+        suma_jugador, _, _ = s
+
+        if self._recompensa_final == 1.5:
+            return 1.5
+        
+        if a == 1:
+            if self.es_terminal(s_):
+                return -1
+            return 0
+        
+        cartas_dealer = list(self._cartas_dealer)
+        suma_dealer, _ = self._calcular_suma(cartas_dealer)
+ 
+        while suma_dealer < 17:
+            cartas_dealer.append(self._reparte_carta())
+            suma_dealer, _ = self._calcular_suma(cartas_dealer)
+ 
+        if suma_dealer > 21:
+            return 1
+        elif suma_jugador > suma_dealer:
+            return 1
+        elif suma_jugador == suma_dealer:
+            return 0
+        else:
+            return -1
     
     def transicion(self, s, a):
-        # TODO: implementar la transición del blackjack
-        raise NotImplementedError("Implementa la transición del blackjack")
-    
-    def es_terminal(self, s):
-        # TODO: implementar la condición de estado terminal del blackjack
-        raise NotImplementedError("Implementa la condición de estado terminal del blackjack")
+        suma_jugador,carta_visible, as_usable = s
 
+        if a == 1:
+            nueva_carta = self._reparte_carta()
+            nueva_suma = suma_jugador + nueva_carta
+
+            nuevo_as_usable = as_usable
+            if nueva_suma > 21 and nuevo_as_usable:
+                nueva_suma -= 10
+                nuevo_as_usable = False
+
+            if nueva_suma > 21:
+                return(nueva_suma, carta_visible, nuevo_as_usable)
+        
+            return (nueva_suma, carta_visible, nuevo_as_usable)
+        
+        else:
+            return (22, carta_visible, as_usable)
+        
+    def es_terminal(self, s):
+        suma_jugador, _, _ = s
+        return suma_jugador > 21
 
 if __name__ == "__main__":
 
-    blackjack = BlackJack(gama=1,...) # TODO: agregar los parámetros necesarios para el blackjack   
+    blackjack = BlackJack(gama=1)
 
-    # TODO: definir los parámetros de SARSA y Q-learning, luego crear las instancias 
-    # de cada algoritmo
-    Q_sarsa = SARSA( blackjack, alfa=..., epsilon=..., n_ep=..., n_iter=...)
-    Q_learning = Q_learning( blackjack, alfa=..., epsilon=..., n_ep=..., n_iter=...)
+    Q_sarsa = SARSA(
+        blackjack,
+        alfa=0.1,
+        epsilon=0.1,
+        n_ep=500_000,
+        n_iter=1000
+    )
 
-    # Encuentra las políticas óptimas para cada algoritmo
+    Q_qlearning = Q_learning(
+        blackjack,
+        alfa=0.1,
+        epsilon=0.1,
+        n_ep=500_000,
+        n_iter=1000
+    )
+
     pi_s = PoliticaGreedy(Q_sarsa)
-    pi_q = PoliticaGreedy(Q_learning)
+    pi_q = PoliticaGreedy(Q_qlearning)
 
-    # Imprime las políticas óptimas para cada estado no terminal
     print("Estado".center(10) + '|' +  "SARSA".center(10) + '|' + "Q-learning".center(10))
     print("-"*10 + '|' + "-"*10 + '|' + "-"*10)
+
     for s in blackjack.estados:
         if not blackjack.es_terminal(s):
-            print(str(s).center(10) + '|' 
-                  + str(pi_s(s)).center(10) + '|' 
-                  + str(pi_q(s)).center(10))
+            print(
+                str(s).center(10) + '|'
+                + str(pi_s(s)).center(10) + '|'
+                + str(pi_q(s)).center(10)
+            )
+
     print("-"*10 + '|' + "-"*10 + '|' + "-"*10)
 
 
