@@ -71,55 +71,74 @@ class BlackJack(MDPsim):
 
     def _turno_dealer(self, carta_dealer):
     
-        oculta = self._reparte_carta()
-        suma, as_usable = self._suma_mano([carta_dealer, oculta])
+        oculta = self.reparte_carta()
+        suma, as_usable = self.suma_mano([carta_dealer, oculta])
         while suma < 17:
-            carta = self._reparte_carta()
-            suma, as_usable = self._agregar_carta(suma, as_usable, carta)
+            carta = self.reparte_carta()
+            suma, as_usable = self.agregar_carta(suma, as_usable, carta)
         return suma
     #Fin de las funciones auxiliares
 
     def estado_inicial(self):
-        c1, c2 = self._reparte_carta(), self._reparte_carta()
-        suma, as_usable = self._suma_mano([c1, c2])
-        carta_dealer = self._reparte_carta()
+        c1, c2 = self.reparte_carta(), self.reparte_carta()
+        suma, as_usable = self.suma_mano([c1, c2])
+        carta_dealer = self.reparte_carta()
 
 
         if suma == 21:
             return (21, carta_dealer, as_usable, False, True, 0.0)
 
         while suma < 12:
-            carta = self._reparte_carta()
-            suma, as_usable = self._agregar_carta(suma, as_usable, carta)
+            carta = self.reparte_carta()
+            suma, as_usable = self.agregar_carta(suma, as_usable, carta)
 
         return (suma, carta_dealer, as_usable, False, False, 0.0)
         
     
     def acciones_legales(self, s):
-        # TODO: implementar las acciones legales del blackjack
-        raise NotImplementedError("Implementa las acciones legales del blackjack")
+        if self.es_terminal(s):
+            return []
+        return [0, 1]
     
     def recompensa(self, s, a, s_):
-        # TODO: implementar la recompensa del blackjack
-        raise NotImplementedError("Implementa la recompensa del blackjack")
+        return s_[5]
     
     def transicion(self, s, a):
-        # TODO: implementar la transición del blackjack
-        raise NotImplementedError("Implementa la transición del blackjack")
+        suma, carta_dealer, as_usable, _, bj_natural, _ = s
+
+        if bj_natural:
+            return (0, 0, False, True, False, 1.5)
+
+        if a == 1:  
+            carta = self.reparte_carta()
+            suma_, as_usable_ = self.agregar_carta(suma, as_usable, carta)
+            if suma_ > 21:
+                return (0, 0, False, True, False, -1.0)
+            return (suma_, carta_dealer, as_usable_, False, False, 0.0)
+
+        suma_dealer = self._turno_dealer(carta_dealer)
+
+        if suma_dealer > 21:
+            resultado = 1.0
+        elif suma > suma_dealer:
+            resultado = 1.0
+        elif suma == suma_dealer:
+            resultado = 0.0                       
+        else:
+            resultado = -1.0                      
+
+        return (0, 0, False, True, False, resultado)
     
     def es_terminal(self, s):
-        # TODO: implementar la condición de estado terminal del blackjack
-        raise NotImplementedError("Implementa la condición de estado terminal del blackjack")
+        return s[3]
 
 
 if __name__ == "__main__":
 
-    blackjack = BlackJack(gama=1,...) # TODO: agregar los parámetros necesarios para el blackjack   
+    blackjack = BlackJack(gama=1) 
 
-    # TODO: definir los parámetros de SARSA y Q-learning, luego crear las instancias 
-    # de cada algoritmo
-    Q_sarsa = SARSA( blackjack, alfa=..., epsilon=..., n_ep=..., n_iter=...)
-    Q_learning = Q_learning( blackjack, alfa=..., epsilon=..., n_ep=..., n_iter=...)
+    Q_sarsa = SARSA( blackjack, alfa=0.05, epsilon=0.1, n_ep=150_000, n_iter=20)
+    Q_learning = Q_learning( blackjack, alfa=0.05, epsilon=0.1, n_ep=150_000, n_iter=20)
 
     # Encuentra las políticas óptimas para cada algoritmo
     pi_s = PoliticaGreedy(Q_sarsa)
@@ -129,7 +148,7 @@ if __name__ == "__main__":
     print("Estado".center(10) + '|' +  "SARSA".center(10) + '|' + "Q-learning".center(10))
     print("-"*10 + '|' + "-"*10 + '|' + "-"*10)
     for s in blackjack.estados:
-        if not blackjack.es_terminal(s):
+        if not blackjack.es_terminal(s) and not s[4]:
             print(str(s).center(10) + '|' 
                   + str(pi_s(s)).center(10) + '|' 
                   + str(pi_q(s)).center(10))
