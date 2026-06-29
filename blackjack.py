@@ -161,18 +161,46 @@ Responde las siguientes preguntas:
 
 1. ¿Cuáles son los estados, acciones, recompensas y transiciones en el problema del 
     blackjack?  
-
+    
+///
+S= (suma , carta dealer , as usable , terminado , bj natural , resultado ) 
+a = [0,1]
+La recompensa es 0 en los paso intermedio y al terminar, +1.5 por Blackjack natural, +1 por ganar, 0 por empate,  -1 por perder
+Transiciones =
+a = 1 reparte una carta aleatorio a jugador y actualiza suma
+a = 0 el dealer pide cartas hasta llegar a 17 o más y se compara el resultado con el del jugador
+///
 2. ¿Cómo se pueden representar los estados del blackjack de manera eficiente para el 
     aprendizaje por refuerzo?
 
+///
+Cómo una tupla en la que no importa el historial de las cartas solo tiene (suma, carta_dealer, as_usable)
+///
+
 3. ¿Qué pasa si se modifica el valor de epsilón de la política epsilon-greedy?
 
+///
+Si el epsilon es alto las acciones son mas aleatorias explorando más el espacio de estados pero tardando más en converger y  con un epsilon bajo no hay mucha aleatoriedad convergiendo más rápido pero con riesgo de quedar atrapado en una política subóptima si no exploró suficientemente al inicio
+///
+
 4. ¿Cómo afecta el valor de alfa en la convergencia de los algoritmos SARSA y Q-learning?
+
+///
+El Alfa afecta la tasa de aprendizaje que controla cuánto peso se le da a la nueva información respecto a la Q, un alfa alto produce actualizaciones grandes y rápidas pero introduce inestabilidad en la convergencia, alfa bajo produce actualizaciones suaves y estables pero requiere más episodios para converger.
+///
 
 5. ¿Cuál de los dos algoritmos, SARSA o Q-learning, consideras que es más adecuado para 
    el problema del blackjack y por qué?
 
+///
+Para el blackjack el Q-learning es más adecuado porque aprende la política óptima directamente sin importar las acciones exploratorias que tome durante el entrenamiento pero como los episodios de Blackjack son cortos y no hay estados peligrosos intermedios que penalicen la exploración casi no hay diferencias.
+///
+
 6. ¿Se puede explicar con cierta lógica del juego la política óptima encontrada por cada 
    algoritmo? ¿Qué acciones se toman en cada estado y por qué?
+   
+///
+Para sumas bajas sin As del jugador, la acción depende de la carta visible del dealer, si el dealer muestra una carta baja, es mejor plantarse porque el dealer tiene alta probabilidad de pasarse si muestra carta alta conviene pedir porque el dealer probablemente llegará a una suma alta. Cuando tienes sumas altas casi siempre Stand independientemente del dealer. Con un As usable, el agente pide más agresivamente porque tiene el colchón del As
+///   
 ****************************************************************************************
 """
